@@ -140,18 +140,54 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
-builder.Services.AddStackExchangeRedisCache(options =>
+//builder.Services.AddStackExchangeRedisCache(options =>
+//{
+//    options.Configuration = builder.Configuration["Redis:ConnectionString"];
+//});
+
+//builder.Services.AddSingleton<IConnectionMultiplexer>(
+//    ConnectionMultiplexer.Connect(
+//        builder.Configuration["Redis:ConnectionString"]!));
+
+
+//builder.Services.AddScoped<ICacheService, RedisCacheService>();
+//builder.Services.AddScoped<IIdempotencyService, RedisIdempotencyService>();
+
+//=================builder.Services.AddMemoryCache();==========
+
+
+if (builder.Environment.IsDevelopment())
 {
-    options.Configuration = builder.Configuration["Redis:ConnectionString"];
-});
+    // Local development: Redis running in Docker.
+    var redisConnection =
+        builder.Configuration["Redis:ConnectionString"]
+        ?? throw new InvalidOperationException(
+            "Redis connection string is missing.");
 
-builder.Services.AddSingleton<IConnectionMultiplexer>(
-    ConnectionMultiplexer.Connect(
-        builder.Configuration["Redis:ConnectionString"]!));
+    builder.Services.AddStackExchangeRedisCache(options =>
+    {
+        options.Configuration = redisConnection;
+    });
 
+    builder.Services.AddSingleton<IConnectionMultiplexer>(
+        ConnectionMultiplexer.Connect(redisConnection));
 
-builder.Services.AddScoped<ICacheService, RedisCacheService>();
+    builder.Services.AddScoped<ICacheService, RedisCacheService>();
+}
+else
+{
+    // Azure learning environment: in-memory cache.
+    builder.Services.AddMemoryCache();
+
+    builder.Services.AddSingleton<ICacheService, InMemoryCacheService>();
+}
+
+// Idempotency uses whichever ICacheService was registered above.
 builder.Services.AddScoped<IIdempotencyService, RedisIdempotencyService>();
+
+
+
+//==========================================================
 
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
