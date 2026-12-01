@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Identity;
 
 var user = new User
 {
-    Username = "user1"
+    Username = "admin"
 };
 
 var hasher = new PasswordHasher<User>();
