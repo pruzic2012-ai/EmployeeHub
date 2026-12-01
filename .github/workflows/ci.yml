@@ -1,0 +1,38 @@
+
+name: EmployeeHub CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and Test .NET 10
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore NuGet packages
+        run: dotnet restore EmployeeHub.slnx
+
+      - name: Build solution
+        run: dotnet build EmployeeHub.slnx --configuration Release --no-restore
+
+      - name: Run automated tests
+        run: dotnet test EmployeeHub.Api.Tests/EmployeeHub.Api.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
