@@ -13,6 +13,7 @@ public class EmployeeApiTests
             new CustomWebApplicationFactory();
 
         using var client = application.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Test-Role", "User");
 
         // Act
         var response = await client.GetAsync("/api/v1/employees");
@@ -27,7 +28,7 @@ public class EmployeeApiTests
     {
         // Arrange
         await using var application =
-            new WebApplicationFactory<Program>();
+            new CustomWebApplicationFactory(); 
 
         using var client = application.CreateClient();
 
@@ -48,6 +49,9 @@ public class EmployeeApiTests
             new CustomWebApplicationFactory();
 
         using var client = application.CreateClient();
+
+        // Authenticate as a regular user.
+        client.DefaultRequestHeaders.Add("X-Test-Role", "User");
 
         var employee = new
         {
