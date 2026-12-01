@@ -36,3 +36,8 @@ jobs:
 
       - name: Run automated tests
         run: dotnet test EmployeeHub.Api.Tests/EmployeeHub.Api.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
+        env:
+          Jwt__Key: "EmployeeHub-CI-ONLY-TEST-SIGNING-KEY-NOT-FOR-PRODUCTION-2026"
+          Jwt__Issuer: "EmployeeHub.Api.Tests"
+          Jwt__Audience: "EmployeeHub.Client.Tests"
+          Jwt__ExpirationMinutes: "30"
