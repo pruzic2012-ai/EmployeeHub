@@ -1,5 +1,6 @@
 
-name: EmployeeHub CI
+
+name: EmployeeHub CI/CD
 
 on:
   push:
@@ -10,6 +11,7 @@ on:
       - master
   workflow_dispatch:
 
+# Default permissions for the CI job.
 permissions:
   contents: read
 
@@ -41,3 +43,61 @@ jobs:
           Jwt__Issuer: "EmployeeHub.Api.Tests"
           Jwt__Audience: "EmployeeHub.Client.Tests"
           Jwt__ExpirationMinutes: "30"
+
+      # Publish only for master pushes or manual runs on master.
+      - name: Publish EmployeeHub API
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        run: >
+          dotnet publish EmployeeHub.Api/EmployeeHub.Api.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --output ./publish
+
+      - name: Upload API deployment package
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@v7
+        with:
+          name: employeehub-api-package
+          path: ./publish/
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    name: Deploy API to Azure App Service
+    needs: build-and-test
+
+    # Never deploy pull requests or non-master branches.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # This subject matches the production federated credential.
+    environment: production
+
+    # OIDC permission is limited to the deployment job.
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Download API deployment package
+        uses: actions/download-artifact@v8
+        with:
+          name: employeehub-api-package
+          path: ./publish
+
+      - name: Login to Azure using OpenID Connect
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to EmployeeHub App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: employeehub-api-pruzic-2026
+          package: ./publish
+
