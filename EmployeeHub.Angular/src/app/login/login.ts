@@ -18,15 +18,14 @@ export class Login {
   constructor(private authService: Auth, private router: Router) {}
 
   login(): void {
-    this.authService.login(this.username, this.password).subscribe({
-      next: (response) => {
-        console.log('Login successful:', response);
-        localStorage.setItem('token', response.token);
-        this.router.navigate(['/employees']);
-      },
-      error: (error) => {
-        console.error('Login failed:', error);
-      }
-    });
+  this.authService.login(this.username, this.password).subscribe({
+    next: (response) => {
+      localStorage.setItem('token', response.token);
+      this.router.navigate(['/employees']);
+    },
+    error: () => {
+      console.error('Login failed.');
+    }
+   });
   }
 }

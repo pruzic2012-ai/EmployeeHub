@@ -2,6 +2,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -9,7 +10,7 @@ import { Observable } from 'rxjs';
 export class DepartmentReportService {
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl = 'https://localhost:7071/api/department-report';
+  private readonly apiUrl = `${environment.apiUrl}/api/department-report`;
 
   generateReport(department: string): Observable<string> {
     return this.http.post(

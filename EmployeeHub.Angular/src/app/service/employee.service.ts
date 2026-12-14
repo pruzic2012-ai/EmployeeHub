@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 interface CreateEmployee {
     firstName: string;
@@ -15,7 +16,7 @@ interface CreateEmployee {
 })
 export class EmployeeService {
 
-  private apiUrl = 'https://localhost:7071/api/v1/employees';
+  private apiUrl = `${environment.apiUrl}/api/v1/employees`;
 
   constructor(private http: HttpClient) {}  
 
