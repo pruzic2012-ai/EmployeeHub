@@ -91,12 +91,14 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AngularClient", policy =>
     {
         policy
-            .WithOrigins("http://localhost:4200")
+            .WithOrigins(
+                "http://localhost:4200",
+                "https://red-stone-0d4e1b60f.3.azurestaticapps.net"
+            )
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
 });
-
 /*
  * I use URL-based API versioning so I can evolve the API without breaking existing clients. 
  * The current employee API is version 1.0, exposed as /api/v1/.... 
